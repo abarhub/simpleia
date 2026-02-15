@@ -1,4 +1,3 @@
-
 async function postData(url = "", donnees = {}) {
     // Les options par défaut sont indiquées par *
     const response = await fetch(url, {
@@ -17,20 +16,76 @@ async function postData(url = "", donnees = {}) {
     return response.json(); // transforme la réponse JSON reçue en objet JavaScript natif
 }
 
-$(document).ready(function(){
+// Fonction pour vérifier l'URL régulièrement
+function pollUrl(checkUrl, actionUrl, intervalMs = 5000) {
+    let intervalId;
+
+    const promise = new Promise((resolve, reject) => {
+        intervalId = setInterval(async () => {
+            try {
+                const response = await fetch(checkUrl);
+                const result = await response.json();
+
+                if (result === true) {
+                    const actionResponse = await fetch(actionUrl);
+                    const actionData = await actionResponse.json();
+
+                    clearInterval(intervalId);
+                    resolve(actionData);
+                }
+            } catch (error) {
+                clearInterval(intervalId);
+                reject(error);
+            }
+        }, intervalMs);
+    });
+
+    return {pollId: intervalId, result: promise};
+}
+
+$(document).ready(function () {
 
     // alert("hello");
 
-    $("#okButton").click(function(e){
+    $("#okButton").click(function (e) {
         e.preventDefault();
         // $(this).hide();
         //alert("hello");
         var txt = $("#question").val();
-        postData("api/question", { message: txt }).then((donnees) => {
+        postData("api/question", {message: txt}).then((donnees) => {
             console.log(donnees); // Les données JSON analysées par l'appel `donnees.json()`
+
+            if (donnees && donnees > 0) {
+                // Utilisation
+                const {pollId, result} = pollUrl(
+                    'api/tacheTermine?id=' + donnees,
+                    'api/reponse?id=' + donnees,
+                    5000
+                );
+
+                // Ou pour vanilla JS lors de la fermeture de page
+                window.addEventListener('beforeunload', () => {
+                    clearInterval(pollId);
+                });
+
+                result.then(data => {
+                    console.log('Résultat:', data);
+                    if (data && !data.erreur) {
+                        $('#reponse').text(data.reponse)
+                    } else {
+                        $('#reponse').text('erreur')
+                    }
+
+                }).catch(error => {
+                    console.error('Erreur:', error);
+                });
+            }
+
         });
 
         return false;
     });
+
+
 });
 
