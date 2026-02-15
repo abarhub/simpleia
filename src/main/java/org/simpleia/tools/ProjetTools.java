@@ -2,21 +2,24 @@ package org.simpleia.tools;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.simpleia.meteo.properties.AppProperties;
+import org.simpleia.projet.service.RechercheRepertoireService;
 import org.simpleia.service.RunService;
 import org.simpleia.vo.Dependance;
+import org.simpleia.projet.vo.Projet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.nio.file.Path;
+import java.util.*;
 
 @Service
 public class ProjetTools {
@@ -25,18 +28,44 @@ public class ProjetTools {
 
     private final RunService runService;
 
-    private final List<String> listeProjets = List.of("test_springia");
+    private List<Projet> listeProjets = List.of();
 
     private final Map<String, String> mapDependances = new HashMap<>();
 
-    public ProjetTools(RunService runService) {
+    private final RechercheRepertoireService rechercheRepertoireService;
+
+    private final AppProperties appProperties;
+
+    public ProjetTools(RunService runService, RechercheRepertoireService rechercheRepertoireService, AppProperties appProperties) {
         this.runService = runService;
+        this.rechercheRepertoireService = rechercheRepertoireService;
+        this.appProperties = appProperties;
     }
 
     @Tool(description = "Retourne la liste des projets disponibles")
     public List<String> getListeProjets() {
         LOGGER.info("getListeProjets");
-        return listeProjets;
+        listeProjets = calculListeProjets();
+        return listeProjets.stream().map(Projet::getNom).toList();
+    }
+
+    private List<Projet> calculListeProjets() {
+        var liste = appProperties.getRepertoireProjets();
+        var repertoireExclusions = appProperties.getRepertoireExclusions();
+        if (CollectionUtils.isEmpty(liste)) {
+            return List.of();
+        } else {
+            List<Projet> liste2 = new ArrayList<>();
+            for (var p : liste) {
+                try {
+                    var res = rechercheRepertoireService.findPomFiles(Path.of(p), new HashSet<>(repertoireExclusions));
+                    liste2.addAll(res);
+                } catch (IOException e) {
+                    LOGGER.error("error", e);
+                }
+            }
+            return liste2;
+        }
     }
 
     @Tool(description = "Retourne les dépendances exacte d'un projet")
@@ -107,7 +136,7 @@ public class ProjetTools {
     }
 
 
-//    @Tool(description = "Retourne la derniere version d'une dependance")
+    //    @Tool(description = "Retourne la derniere version d'une dependance")
     public String getDerniereDependance(String groupId, String artifactId) {
         LOGGER.info("getDerniereDependance {} {}", groupId, artifactId);
         var version = "";
@@ -135,7 +164,7 @@ public class ProjetTools {
 
     private String getVersion(String groupId, String artifactId) {
         //String url = "https://search.maven.org/solrsearch/select?q=g:" + groupId + "+AND+a:" + artifactId + "&rows=1&wt=json&core=gav";
-        String url = "https://api.deps.dev/v3/systems/maven/packages/"+groupId+":"+artifactId;
+        String url = "https://api.deps.dev/v3/systems/maven/packages/" + groupId + ":" + artifactId;
         LOGGER.info("url {}", url);
         try {
             var restClient = RestClient.create();
@@ -170,7 +199,7 @@ public class ProjetTools {
                     LOGGER.error("error", e);
                 }
             }
-        }catch (Exception e) {
+        } catch (Exception e) {
             LOGGER.error("error", e);
         }
         return "";
