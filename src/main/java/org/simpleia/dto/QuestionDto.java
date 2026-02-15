@@ -7,4 +7,8 @@ public class QuestionDto {
 
     private String message;
 
+    private boolean meteo;
+    private boolean projet;
+    private boolean date;
+
 }

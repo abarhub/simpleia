@@ -42,7 +42,7 @@ public class QuestionService {
 
     private String executeRequete(QuestionDto questionDto) {
         try {
-            return iaService.executeRequete(questionDto.getMessage());
+            return iaService.executeRequete(questionDto);
         } catch (Exception e) {
             log.error("erreur lors de l'appel à l'IA", e);
             return null;

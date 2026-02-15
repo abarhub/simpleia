@@ -99,7 +99,14 @@ $(document).ready(function () {
         // listeMessages.push({type:"question", message: txt});
         affichageMessages({type: "question", message: txt});
 
-        postData("api/question", {message: txt}).then((donnees) => {
+        let question={
+            message: txt,
+            meteo: $("#meteoCheck").prop("checked"),
+            projet: $("#projetCheck").prop("checked"),
+            date: $("#dateCheck").prop("checked")
+        }
+
+        postData("api/question", question).then((donnees) => {
             console.log(donnees); // Les données JSON analysées par l'appel `donnees.json()`
 
             if (donnees && donnees > 0) {

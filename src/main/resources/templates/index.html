@@ -30,7 +30,26 @@
             <label for="question">Question</label><textarea id="question" name="question" rows="5" class="form-control">
 Quel est la date de naissance de léonard de vinci ?</textarea>
 
-            <button id="okButton" type="button" class="btn btn-primary">OK</button>
+            <div class="d-flex flex-row mb-3">
+
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="meteoCheck" value="option1">
+                    <label class="form-check-label" for="meteoCheck">Météo</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="projetCheck" value="option2">
+                    <label class="form-check-label" for="projetCheck">Projet</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="dateCheck" value="option2">
+                    <label class="form-check-label" for="dateCheck">Date</label>
+                </div>
+
+                <div class="flex-shrink-1">
+                    <button id="okButton" type="button" class="btn btn-primary">OK</button>
+                </div>
+            </div>
+
         </form>
     </div>
 

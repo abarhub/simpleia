@@ -1,6 +1,10 @@
 package org.simpleia.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.simpleia.dto.QuestionDto;
+import org.simpleia.tools.DateTimeTools;
+import org.simpleia.tools.MeteoTools;
+import org.simpleia.tools.ProjetTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.stereotype.Service;
@@ -16,19 +20,41 @@ public class IAService {
 
     private final OllamaChatModel chatModel;
 
-    public IAService(ChatClient chatClient, OllamaChatModel chatModel) {
+    private final DateTimeTools dateTimeTools;
+
+    private final MeteoTools meteoTools;
+
+    private final ProjetTools projetTools;
+
+    public IAService(ChatClient chatClient, OllamaChatModel chatModel, DateTimeTools dateTimeTools,
+                     MeteoTools meteoTools, ProjetTools projetTools) {
         this.chatClient = chatClient;
         this.chatModel = chatModel;
+        this.dateTimeTools = dateTimeTools;
+        this.meteoTools = meteoTools;
+        this.projetTools = projetTools;
     }
 
-    public String executeRequete(String message) {
+    public String executeRequete(QuestionDto questionDto) {
 
-        log.info("appel llm : {}", message);
+        log.info("appel llm : {}", questionDto);
 
         var debut = Instant.now();
 
-        String response = ChatClient.create(chatModel)
-                .prompt(message)
+        var res = ChatClient.create(chatModel)
+                .prompt(questionDto.getMessage());
+
+        if (questionDto.isDate()) {
+            res = res.tools(dateTimeTools);
+        }
+        if (questionDto.isMeteo()) {
+            res = res.tools(meteoTools);
+        }
+        if (questionDto.isProjet()) {
+            res = res.tools(projetTools);
+        }
+
+        String response = res
 //                .tools(meteoTools)
                 .call()
                 .content();
@@ -42,7 +68,6 @@ public class IAService {
 
         return response;
     }
-
 
 
 }
