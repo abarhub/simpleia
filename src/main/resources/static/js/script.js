@@ -1,4 +1,6 @@
 let listeMessages = [];
+let startTime;
+let timerInterval;
 
 async function postData(url = "", donnees = {}) {
     // Les options par défaut sont indiquées par *
@@ -65,14 +67,14 @@ function calculDuree(duree) {
                 resultat = reste + "s" + resultat;
             } else {
                 let reste3 = reste % 60;
-                reste = Math.floor(reste / 1000);
+                reste = Math.floor(reste / 60);
                 resultat = reste3 + "s" + resultat;
 
                 if (reste < 60) {
                     resultat = reste + "m" + resultat;
                 } else {
                     let reste4 = reste % 60;
-                    reste = Math.floor(reste / 1000);
+                    reste = Math.floor(reste / 60);
                     resultat = reste + "h" + reste4 + "m" + resultat;
                 }
             }
@@ -101,7 +103,7 @@ function affichageMessages(message) {
         messageTexte = clean;
         if (message.duree) {
             let duree = calculDuree(message.duree);
-            suite = `<p class="suite fs-6">(${duree})</p>`;
+            suite = `<p class="suite fs-6">(${duree}:${message.duree}ms)</p>`;
         }
     }
     $('#contenu').append(`<div class="${classeDiv}"><p class="${classe}">${messageTexte}</p>${suite}</div>`);
@@ -114,6 +116,33 @@ function desactiveQuestion(desactive) {
     } else {
         $("#question").prop("disabled", false);
         $("#okButton").prop("disabled", false);
+    }
+}
+
+// Fonction pour formater le temps
+function formatTime(milliseconds) {
+    const seconds = Math.floor(milliseconds / 1000);
+    const ms = milliseconds % 1000;
+    return `${seconds}.${ms.toString().padStart(3, '0')}s`;
+}
+
+// Fonction pour démarrer le chronomètre
+function startTimer() {
+    startTime = Date.now();
+
+    // Mettre à jour l'affichage toutes les 10ms
+    timerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        $('#timer-display').text(`Temps d'exécution: ${formatTime(elapsed)}`);
+    }, 10);
+}
+
+// Fonction pour arrêter le chronomètre
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        const totalTime = Date.now() - startTime;
+        $('#timer-display').text(`Terminé en: ${formatTime(totalTime)}`);
     }
 }
 
@@ -143,6 +172,8 @@ $(document).ready(function () {
         }
         let dateDebut = new Date();
 
+        startTimer();
+
         postData("api/question", question).then((donnees) => {
             console.log(donnees); // Les données JSON analysées par l'appel `donnees.json()`
 
@@ -171,17 +202,20 @@ $(document).ready(function () {
 
                         $("#question").val('');
                         desactiveQuestion(false);
+                        stopTimer();
 
                     } else {
                         // listeMessages.push({type:"reponse", message: null, erreur: true});
                         // $('#reponse').text('erreur')
                         console.log('erreur');
                         desactiveQuestion(false);
+                        stopTimer();
                     }
 
                 }).catch(error => {
                     console.error('Erreur:', error);
                     desactiveQuestion(false);
+                    stopTimer();
                     // listeMessages.push({type:"reponse", message: null, erreur: true});
                 });
             }
