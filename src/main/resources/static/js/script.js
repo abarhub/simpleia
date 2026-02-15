@@ -61,6 +61,12 @@ function affichageMessages(message) {
     }
     if (message.type === 'reponse') {
         classe = 'reponse';
+
+        let reponse = marked.parse(messageTexte);
+        console.log("reponse markdown -> html : ", reponse);
+        const clean = DOMPurify.sanitize(reponse);
+        console.log("reponse nettoye  : ", clean);
+        messageTexte = clean;
     }
     $('#contenu').append(`<div class="${classeDiv}"><p class="${classe}">${messageTexte}</p></div>`);
 }
@@ -79,7 +85,7 @@ $(document).ready(function () {
 
     // alert("hello");
     initialisteListeMessages();
-    $( "#attente" ).addClass( "visually-hidden" );
+    $("#attente").addClass("visually-hidden");
 
     $("#okButton").click(function (e) {
         e.preventDefault();
@@ -88,7 +94,7 @@ $(document).ready(function () {
         var txt = $("#question").val();
 
         desactiveQuestion(true);
-        $( "#attente" ).removeClass( "visually-hidden" );
+        $("#attente").removeClass("visually-hidden");
 
         // listeMessages.push({type:"question", message: txt});
         affichageMessages({type: "question", message: txt});
@@ -111,7 +117,7 @@ $(document).ready(function () {
 
                 result.then(data => {
                     console.log('Résultat:', data);
-                    $( "#attente" ).addClass( "visually-hidden" );
+                    $("#attente").addClass("visually-hidden");
                     if (data && !data.erreur) {
                         // listeMessages.push({type:"reponse", message: data.reponse, erreur: false});
                         // $('#reponse').text(data.reponse)
