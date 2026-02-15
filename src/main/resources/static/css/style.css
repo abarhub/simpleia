@@ -1,0 +1,17 @@
+
+.question {
+    /*color: #ffffff;*/
+}
+
+.reponse {
+    color: #017aa6;
+}
+
+.div-question {
+    background-color: #3e3d3d; /* Un joli vert moderne */
+    border-radius: 15px;      /* Plus le chiffre est grand, plus c'est arrondi */
+    padding: 20px;            /* Un peu d'espace interne pour le contenu */
+    width: 200px;             /* Largeur de la div */
+    color: white;             /* Pour que le texte soit lisible */
+    margin-left: auto;
+}

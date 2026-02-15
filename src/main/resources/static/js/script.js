@@ -1,3 +1,5 @@
+let listeMessages = [];
+
 async function postData(url = "", donnees = {}) {
     // Les options par défaut sont indiquées par *
     const response = await fetch(url, {
@@ -43,15 +45,54 @@ function pollUrl(checkUrl, actionUrl, intervalMs = 5000) {
     return {pollId: intervalId, result: promise};
 }
 
+function initialisteListeMessages() {
+    listeMessages = [];
+    $('#contenu').empty();
+}
+
+function affichageMessages(message) {
+    listeMessages.push(message);
+    let messageTexte = message.message;
+    let classe = '';
+    let classeDiv = '';
+    if (message.type === 'question') {
+        classe = 'question';
+        classeDiv = 'div-question';
+    }
+    if (message.type === 'reponse') {
+        classe = 'reponse';
+    }
+    $('#contenu').append(`<div class="${classeDiv}"><p class="${classe}">${messageTexte}</p></div>`);
+}
+
+function desactiveQuestion(desactive) {
+    if (desactive) {
+        $("#question").prop("disabled", true);
+        $("#okButton").prop("disabled", true);
+    } else {
+        $("#question").prop("disabled", false);
+        $("#okButton").prop("disabled", false);
+    }
+}
+
 $(document).ready(function () {
 
     // alert("hello");
+    initialisteListeMessages();
+    $( "#attente" ).addClass( "visually-hidden" );
 
     $("#okButton").click(function (e) {
         e.preventDefault();
         // $(this).hide();
         //alert("hello");
         var txt = $("#question").val();
+
+        desactiveQuestion(true);
+        $( "#attente" ).removeClass( "visually-hidden" );
+
+        // listeMessages.push({type:"question", message: txt});
+        affichageMessages({type: "question", message: txt});
+
         postData("api/question", {message: txt}).then((donnees) => {
             console.log(donnees); // Les données JSON analysées par l'appel `donnees.json()`
 
@@ -70,14 +111,26 @@ $(document).ready(function () {
 
                 result.then(data => {
                     console.log('Résultat:', data);
+                    $( "#attente" ).addClass( "visually-hidden" );
                     if (data && !data.erreur) {
-                        $('#reponse').text(data.reponse)
+                        // listeMessages.push({type:"reponse", message: data.reponse, erreur: false});
+                        // $('#reponse').text(data.reponse)
+                        affichageMessages({type: "reponse", message: data.reponse, erreur: false});
+
+                        $("#question").val('');
+                        desactiveQuestion(false);
+
                     } else {
-                        $('#reponse').text('erreur')
+                        // listeMessages.push({type:"reponse", message: null, erreur: true});
+                        // $('#reponse').text('erreur')
+                        console.log('erreur');
+                        desactiveQuestion(false);
                     }
 
                 }).catch(error => {
                     console.error('Erreur:', error);
+                    desactiveQuestion(false);
+                    // listeMessages.push({type:"reponse", message: null, erreur: true});
                 });
             }
 
