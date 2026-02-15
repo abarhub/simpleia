@@ -121,6 +121,8 @@ public class ProjetService {
                         }
 
 
+                    }catch (Exception e) {
+                        LOGGER.error("erreur pour le projet {}", nomProjet, e);
                     }
                 }
             }

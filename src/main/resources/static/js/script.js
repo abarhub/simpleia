@@ -50,11 +50,43 @@ function initialisteListeMessages() {
     $('#contenu').empty();
 }
 
+function calculDuree(duree) {
+    let resultat = "";
+    let reste = 0;
+    if (duree < 1000) {
+        resultat = duree + "ms";
+    } else {
+        let reste2 = duree % 1000;
+        reste = Math.floor(duree / 1000);
+        resultat = reste2 + "ms";
+
+        if (reste > 0) {
+            if (reste < 60) {
+                resultat = reste + "s" + resultat;
+            } else {
+                let reste3 = reste % 60;
+                reste = Math.floor(reste / 1000);
+                resultat = reste3 + "s" + resultat;
+
+                if (reste < 60) {
+                    resultat = reste + "m" + resultat;
+                } else {
+                    let reste4 = reste % 60;
+                    reste = Math.floor(reste / 1000);
+                    resultat = reste + "h" + reste4 + "m" + resultat;
+                }
+            }
+        }
+    }
+    return resultat;
+}
+
 function affichageMessages(message) {
     listeMessages.push(message);
     let messageTexte = message.message;
     let classe = '';
     let classeDiv = '';
+    let suite = '';
     if (message.type === 'question') {
         classe = 'question';
         classeDiv = 'div-question';
@@ -67,8 +99,12 @@ function affichageMessages(message) {
         const clean = DOMPurify.sanitize(reponse);
         console.log("reponse nettoye  : ", clean);
         messageTexte = clean;
+        if (message.duree) {
+            let duree = calculDuree(message.duree);
+            suite = `<p class="suite fs-6">(${duree})</p>`;
+        }
     }
-    $('#contenu').append(`<div class="${classeDiv}"><p class="${classe}">${messageTexte}</p></div>`);
+    $('#contenu').append(`<div class="${classeDiv}"><p class="${classe}">${messageTexte}</p>${suite}</div>`);
 }
 
 function desactiveQuestion(desactive) {
@@ -99,12 +135,13 @@ $(document).ready(function () {
         // listeMessages.push({type:"question", message: txt});
         affichageMessages({type: "question", message: txt});
 
-        let question={
+        let question = {
             message: txt,
             meteo: $("#meteoCheck").prop("checked"),
             projet: $("#projetCheck").prop("checked"),
             date: $("#dateCheck").prop("checked")
         }
+        let dateDebut = new Date();
 
         postData("api/question", question).then((donnees) => {
             console.log(donnees); // Les données JSON analysées par l'appel `donnees.json()`
@@ -125,10 +162,12 @@ $(document).ready(function () {
                 result.then(data => {
                     console.log('Résultat:', data);
                     $("#attente").addClass("visually-hidden");
+                    let dateFin = new Date();
+                    let duree = dateFin - dateDebut;
                     if (data && !data.erreur) {
                         // listeMessages.push({type:"reponse", message: data.reponse, erreur: false});
                         // $('#reponse').text(data.reponse)
-                        affichageMessages({type: "reponse", message: data.reponse, erreur: false});
+                        affichageMessages({type: "reponse", message: data.reponse, erreur: false, duree: duree});
 
                         $("#question").val('');
                         desactiveQuestion(false);
