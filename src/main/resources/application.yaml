@@ -1,3 +1,15 @@
 spring:
   application:
     name: simpleia
+
+
+
+spring.ai.ollama.base-url:
+
+spring.ai.model.chat: ollama
+
+spring.ai.ollama.chat.options.model:
+
+
+spring.ai.ollama.init.pull-model-strategy: when_missing
+
