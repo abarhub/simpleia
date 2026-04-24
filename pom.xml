@@ -187,6 +187,11 @@
             <version>${dompurify.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-google-genai</artifactId>
+        </dependency>
+
     </dependencies>
     <dependencyManagement>
         <dependencies>

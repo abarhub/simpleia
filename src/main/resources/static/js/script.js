@@ -146,6 +146,20 @@ function stopTimer() {
     }
 }
 
+function selectionProvider() {
+
+    let pays = $("#provider").val();
+
+    // cacher tous les selects ville
+    $(".ville-select").hide();
+
+    // console.log("pays : ", pays);
+
+    if (pays) {
+        $("#ville-" + pays).show();
+    }
+}
+
 $(document).ready(function () {
 
     // alert("hello");
@@ -164,11 +178,25 @@ $(document).ready(function () {
         // listeMessages.push({type:"question", message: txt});
         affichageMessages({type: "question", message: txt});
 
+        let model='';
+        let provider = $("#provider").val();
+        if(provider) {
+            model = $("#ville-" + provider).val();
+        }
+
+        if(!provider||!model) {
+            console.log("pas de provider ou de model ", provider,";",model);
+            desactiveQuestion(false);
+            return false;
+        }
+
         let question = {
             message: txt,
             meteo: $("#meteoCheck").prop("checked"),
             projet: $("#projetCheck").prop("checked"),
-            date: $("#dateCheck").prop("checked")
+            date: $("#dateCheck").prop("checked"),
+            provider: provider,
+            model: model,
         }
         let dateDebut = new Date();
 
@@ -225,6 +253,11 @@ $(document).ready(function () {
         return false;
     });
 
+    $("#provider").change(function () {
+        selectionProvider();
+    });
+
+    selectionProvider();
 
 });
 

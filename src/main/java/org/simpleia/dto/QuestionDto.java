@@ -10,5 +10,7 @@ public class QuestionDto {
     private boolean meteo;
     private boolean projet;
     private boolean date;
+    private String provider;
+    private String model;
 
 }

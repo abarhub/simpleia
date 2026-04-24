@@ -25,7 +25,40 @@
 
     <div id="formContainer">
         <form action="/" method="post" id="form">
-            <!--    <input type="text" name="name" placeholder="Enter your name">-->
+
+
+<!--            <label for="provider">Choisir un provider :</label>-->
+<!--            <select id="provider" name="pays" class="form-select">-->
+<!--                <option value="">&#45;&#45; Choisir un provider &#45;&#45;</option>-->
+
+<!--                <option-->
+<!--                        th:each="entry : ${mapPaysVilles.entrySet()}"-->
+<!--                        th:value="${entry.key}"-->
+<!--                        th:text="${entry.key}">-->
+<!--                </option>-->
+<!--            </select>-->
+
+<!--            <label>Choisir un model :</label>-->
+
+<!--            <div th:each="entry : ${mapPaysVilles.entrySet()}">-->
+
+<!--                <select-->
+<!--                        th:id="'ville-' + ${entry.key}"-->
+<!--                        style="display:none;" name="model"  class="form-select ville-select">-->
+
+<!--                    <option value="">&#45;&#45; Choisir un model &#45;&#45;</option>-->
+
+<!--                    <option-->
+<!--                            th:each="ville : ${entry.value}"-->
+<!--                            th:value="${ville}"-->
+<!--                            th:text="${ville}">-->
+<!--                    </option>-->
+
+<!--                </select>-->
+
+<!--            </div>-->
+
+<!--            <hr>-->
 
             <label for="question">Question</label><textarea id="question" name="question" rows="5" class="form-control">
 Quel est la date de naissance de léonard de vinci ?</textarea>
@@ -43,6 +76,38 @@ Quel est la date de naissance de léonard de vinci ?</textarea>
                 <div class="form-check form-check-inline">
                     <input class="form-check-input" type="checkbox" id="dateCheck" value="option2">
                     <label class="form-check-label" for="dateCheck">Date</label>
+                </div>
+
+                <div>
+
+                    <select id="provider" name="pays" class="form-select">
+<!--                        <option value="">&#45;&#45; Choisir un provider &#45;&#45;</option>-->
+
+                        <option
+                                th:each="entry : ${mapPaysVilles.entrySet()}"
+                                th:value="${entry.key}"
+                                th:text="${entry.key}">
+                        </option>
+                    </select>
+
+                </div>
+
+                <div th:each="entry : ${mapPaysVilles.entrySet()}">
+
+                    <select
+                            th:id="'ville-' + ${entry.key}"
+                            style="display:none;" name="model"  class="form-select ville-select">
+
+<!--                        <option value="">&#45;&#45; Choisir un model &#45;&#45;</option>-->
+
+                        <option
+                                th:each="ville : ${entry.value}"
+                                th:value="${ville}"
+                                th:text="${ville}">
+                        </option>
+
+                    </select>
+
                 </div>
 
                 <div class="flex-shrink-1">
