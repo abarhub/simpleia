@@ -168,6 +168,18 @@
             <version>${webjars-locator-lite.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>marked</artifactId>
+            <version>18.0.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>dompurify</artifactId>
+            <version>3.4.1</version>
+        </dependency>
+
     </dependencies>
     <dependencyManagement>
         <dependencies>
