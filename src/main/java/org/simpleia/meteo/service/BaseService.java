@@ -1,9 +1,6 @@
 package org.simpleia.meteo.service;
 
-
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -22,11 +19,7 @@ public class BaseService {
     public BaseService(String repertoireDonnees) {
         this.repertoireDonnees = Path.of(Objects.requireNonNull(repertoireDonnees, "Le répertoire de configuration est vide"));
         lock = new ReentrantReadWriteLock();
-        objectMapper = new ObjectMapper()
-                .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule())
-                .findAndRegisterModules()
-                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        objectMapper = new ObjectMapper();
     }
 
     public GlobalModel get() throws IOException {
