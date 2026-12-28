@@ -276,7 +276,7 @@
                         </platforms>
                     </from>
                     <to>
-                        <image>simpleia:1.0</image>
+                        <image>simpleia:1.0.1</image>
                     </to>
                 </configuration>
             </plugin>
