@@ -267,7 +267,7 @@
                 <version>3.5.4</version>
                 <configuration>
                     <from>
-                        <image>eclipse-temurin:25-jre</image> <!-- adapte à ta version de Java -->
+                        <image>eclipse-temurin:25-jre</image>
                         <platforms>
                             <platform>
                                 <architecture>arm64</architecture>
@@ -276,7 +276,11 @@
                         </platforms>
                     </from>
                     <to>
-                        <image>simpleia:1.0.1</image>
+                        <image>simpleia</image>
+                        <tags>
+                            <tag>latest</tag>
+                            <tag>1.0.2</tag>
+                        </tags>
                     </to>
                 </configuration>
             </plugin>
